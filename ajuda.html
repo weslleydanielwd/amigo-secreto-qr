@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#b3261e">
+<meta name="description" content="Passo a passo para ler o QR code do amigo secreto que você recebeu no celular.">
+<title>Como ler seu QR</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎁</text></svg>">
+<style>
+  :root {
+    --bg: #f6f3ee; --card: #ffffff; --text: #1f1d1a; --muted: #6b665e;
+    --accent: #b3261e; --accent-2: #1e6b3a; --border: #e3ddd3; --soft: #ece7df;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg); color: var(--text); line-height: 1.5;
+  }
+  main {
+    max-width: 680px; margin: 0 auto;
+    padding: 28px max(16px, env(safe-area-inset-right)) 56px max(16px, env(safe-area-inset-left));
+  }
+  h1 { margin: 0 0 6px; font-size: clamp(1.45rem, 6vw, 1.8rem); }
+  h1 span { color: var(--accent); }
+  .sub { color: var(--muted); margin: 0 0 20px; }
+  .tabs { display: flex; gap: 8px; margin-bottom: 14px; position: sticky; top: 0; background: var(--bg); padding: 8px 0; z-index: 1; }
+  .tabs button {
+    flex: 1; border: 1px solid var(--border); background: var(--card); color: var(--text);
+    border-radius: 10px; padding: 12px 6px; font-size: .95rem; font-weight: 600; min-height: 48px; cursor: pointer;
+  }
+  .tabs button[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+    padding: 18px; margin-bottom: 14px;
+  }
+  .card h2 { margin: 0 0 4px; font-size: 1.1rem; }
+  .tag { display: inline-block; font-size: .75rem; font-weight: 700; padding: 3px 8px; border-radius: 99px; background: #e5f2e9; color: var(--accent-2); margin-bottom: 10px; }
+  .card p.lead { color: var(--muted); margin: 0 0 10px; font-size: .95rem; }
+  ol { margin: 0; padding-left: 22px; }
+  ol li { margin: 8px 0; }
+  ol li::marker { font-weight: 700; color: var(--accent); }
+  .note {
+    background: #fff7e0; border: 1px solid #f0dfa8; border-radius: 12px;
+    padding: 12px 14px; font-size: .93rem; margin-bottom: 14px;
+  }
+  .panel[hidden] { display: none; }
+  .result {
+    background: var(--card); border: 1px dashed var(--accent); border-radius: 14px;
+    padding: 14px 16px; margin-bottom: 18px; font-size: .95rem;
+  }
+  .result pre {
+    margin: 8px 0 0; background: var(--soft); border-radius: 10px; padding: 10px 12px;
+    white-space: pre-wrap; font-family: inherit; font-size: .92rem;
+  }
+  footer { text-align: center; color: var(--muted); font-size: .85rem; margin-top: 24px; }
+  footer a { color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <h1>📷 Como ler o seu <span>QR code</span></h1>
+  <p class="sub">Você recebeu uma imagem com um QR code do amigo secreto. Dentro dele está escrito quem você tirou. Veja abaixo o jeito mais fácil para o seu celular.</p>
+
+  <div class="result">
+    Ao ler o QR, vai aparecer um texto parecido com este:
+    <pre>🎁 Amigo Secreto
+
+Olá, (seu nome)!
+Você tirou: (nome sorteado)
+
+Não conte para ninguém! 🤫</pre>
+  </div>
+
+  <div class="note">💡 <b>Primeiro passo para todos:</b> salve a imagem no celular. No WhatsApp, abra a imagem e toque em <b>⋮ → Salvar</b> (Android) ou em <b>Compartilhar → Salvar imagem</b> (iPhone). Em muitos celulares ela já é salva sozinha na galeria.</div>
+
+  <div class="tabs" role="tablist">
+    <button role="tab" aria-selected="true" data-tab="facil">🤝 Mais fácil</button>
+    <button role="tab" aria-selected="false" data-tab="android">🤖 Android</button>
+    <button role="tab" aria-selected="false" data-tab="iphone">🍎 iPhone</button>
+  </div>
+
+  <section class="panel" id="facil">
+    <div class="card">
+      <span class="tag">Funciona em qualquer celular</span>
+      <h2>Usar outro aparelho</h2>
+      <p class="lead">Peça o celular de alguém emprestado (ou use um tablet) só para fazer a leitura.</p>
+      <ol>
+        <li>No <b>seu</b> celular, abra a imagem do QR code e aumente o brilho da tela.</li>
+        <li>No <b>outro</b> aparelho, abra a <b>câmera</b> e aponte para a sua tela.</li>
+        <li>Toque no aviso que aparecer para ver o texto.</li>
+        <li>Pronto! Só lembre de <b>esconder a tela</b> do outro aparelho, para o dono não ver quem você tirou 😉</li>
+      </ol>
+    </div>
+    <div class="card">
+      <span class="tag">Tem um computador por perto?</span>
+      <h2>Abrir no computador e ler com o seu celular</h2>
+      <ol>
+        <li>Abra a imagem no computador (pelo WhatsApp Web, por exemplo).</li>
+        <li>Aponte a câmera do seu celular para a tela do computador.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="panel" id="android" hidden>
+    <div class="card">
+      <span class="tag">Recomendado</span>
+      <h2>Google Fotos (Lens)</h2>
+      <ol>
+        <li>Abra o app <b>Google Fotos</b> e toque na imagem do QR code.</li>
+        <li>Toque no botão <b>Lens</b> (ícone de câmera com um ponto, na parte de baixo).</li>
+        <li>O texto do QR aparece na tela. Se precisar, toque no QR code na imagem.</li>
+      </ol>
+    </div>
+    <div class="card">
+      <span class="tag">Celulares Samsung</span>
+      <h2>Galeria da Samsung</h2>
+      <ol>
+        <li>Abra o app <b>Galeria</b> e toque na imagem.</li>
+        <li>Toque no ícone de <b>QR code</b> ou no ícone do <b>Bixby Vision / olho</b> que aparece na imagem.</li>
+        <li>O texto aparece na tela.</li>
+      </ol>
+    </div>
+    <div class="card">
+      <span class="tag">Alternativa</span>
+      <h2>App Google (pesquisa)</h2>
+      <ol>
+        <li>Abra o app <b>Google</b> e toque no ícone de <b>câmera (Lens)</b> na barra de pesquisa.</li>
+        <li>Toque no ícone de <b>galeria</b> e escolha a imagem do QR code.</li>
+        <li>O texto aparece na tela.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="panel" id="iphone" hidden>
+    <div class="card">
+      <span class="tag">Recomendado</span>
+      <h2>App Fotos</h2>
+      <ol>
+        <li>Abra o app <b>Fotos</b> e toque na imagem do QR code.</li>
+        <li>Toque no ícone de <b>texto/QR</b> que aparece no canto inferior direito (ou <b>toque e segure</b> em cima do QR code).</li>
+        <li>O texto do QR aparece. Funciona em iPhones com iOS 15 ou mais novo.</li>
+      </ol>
+    </div>
+    <div class="card">
+      <span class="tag">Alternativa</span>
+      <h2>App Google (Lens)</h2>
+      <ol>
+        <li>Abra o app <b>Google</b> e toque no ícone de <b>câmera (Lens)</b> na barra de pesquisa.</li>
+        <li>Toque no ícone de <b>galeria</b> e escolha a imagem do QR code.</li>
+        <li>O texto aparece na tela.</li>
+      </ol>
+    </div>
+  </section>
+
+  <footer>Não conseguiu de jeito nenhum? Use a aba <b>🤝 Mais fácil</b>: ela sempre funciona.<br><br>
+    <a href="./">Criar o seu próprio amigo secreto com QR →</a></footer>
+</main>
+<script>
+  const tabs = document.querySelectorAll('[data-tab]');
+  function show(id) {
+    tabs.forEach((t) => t.setAttribute('aria-selected', t.dataset.tab === id));
+    document.querySelectorAll('.panel').forEach((p) => (p.hidden = p.id !== id));
+  }
+  tabs.forEach((t) => t.addEventListener('click', () => show(t.dataset.tab)));
+  // abre direto na aba do sistema do visitante
+  const ua = navigator.userAgent;
+  if (/iPhone|iPad|iPod/i.test(ua)) show('iphone');
+  else if (/Android/i.test(ua)) show('android');
+</script>
+</body>
+</html>

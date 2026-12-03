@@ -65,6 +65,7 @@
   .qr .btns { display: flex; gap: 8px; margin-top: 10px; }
   .qr .btns button { flex: 1; padding: 10px 8px; font-size: .9rem; }
   .hint { color: var(--muted); font-size: .92rem; margin: 0 0 16px; }
+  .hint a { color: var(--accent); font-weight: 600; }
   #result { display: none; }
   footer { text-align: center; color: var(--muted); font-size: .8rem; margin-top: 28px; }
 
@@ -107,9 +108,11 @@
   <section class="card" id="result">
     <h2>2. QR codes</h2>
     <p class="hint">Envie cada imagem <b>somente</b> para a pessoa indicada em "Para:". O nome sorteado fica escondido dentro do QR. Se sortear de novo, todos os QR codes mudam.</p>
+    <p class="hint">O botão <b>Enviar</b> já manda junto o link <a href="ajuda.html" target="_blank" rel="noopener">📷 Saiba como ler o seu QR code</a>. Se a mensagem não for junto com a imagem, use <b>Copiar link de dicas</b> e mande em seguida.</p>
     <div class="grid" id="grid"></div>
     <div class="actions">
       <button class="green" id="downloadAll">⬇️ Baixar todos</button>
+      <button class="secondary" id="copyHelp">🔗 Copiar link de dicas</button>
       <button class="secondary" id="redraw">🔁 Sortear de novo</button>
     </div>
   </section>
@@ -220,6 +223,25 @@
       .replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase() + '.png';
   }
 
+  // Link da página de dicas (usa o endereço publicado quando aberto localmente)
+  const HELP_URL = location.protocol.startsWith('http')
+    ? new URL('ajuda.html', location.href).href
+    : 'https://weslleydanielwd.github.io/amigo-secreto-qr/ajuda.html';
+
+  const shareMessage = (name) =>
+    `🎁 ${name}, este é o seu QR code do amigo secreto!\n` +
+    `Não sabe como ler o QR no próprio celular? Veja o passo a passo: ${HELP_URL}`;
+
+  async function copyText(text, btn, label) {
+    try {
+      await navigator.clipboard.writeText(text);
+      btn.textContent = '✅ Copiado';
+    } catch (e) {
+      prompt('Copie o texto abaixo:', text);
+    }
+    setTimeout(() => (btn.textContent = label), 1800);
+  }
+
   const toBlob = (canvas) => new Promise((res) => canvas.toBlob(res, 'image/png'));
 
   function download(canvas, name) {
@@ -235,7 +257,7 @@
   async function share(canvas, name, btn) {
     try {
       const file = new File([await toBlob(canvas)], fileName(name), { type: 'image/png' });
-      await navigator.share({ files: [file], title: 'Amigo Secreto', text: `${name}, este é o seu QR do amigo secreto! Leia com a câmera 📷` });
+      await navigator.share({ files: [file], title: 'Amigo Secreto', text: shareMessage(name) });
     } catch (e) {
       if (e && e.name === 'AbortError') return; // usuário cancelou
       download(canvas, name);
@@ -335,6 +357,8 @@
   });
   $('draw').addEventListener('click', draw);
   $('redraw').addEventListener('click', draw);
+  $('copyHelp').addEventListener('click', (e) =>
+    copyText(`📷 Como ler o seu QR code do amigo secreto: ${HELP_URL}`, e.currentTarget, '🔗 Copiar link de dicas'));
   $('downloadAll').addEventListener('click', downloadAll);
 
   loadState();
