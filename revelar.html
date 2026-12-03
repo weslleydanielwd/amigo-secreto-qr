@@ -154,6 +154,8 @@
   $('open').addEventListener('click', reveal);
   $('gift').addEventListener('click', reveal);
   $('hide').addEventListener('click', hide);
+  // outro link aberto na mesma aba: recarrega para mostrar o resultado certo
+  addEventListener('hashchange', () => location.reload());
 </script>
 </body>
 </html>
