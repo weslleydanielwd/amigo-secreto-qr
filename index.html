@@ -79,7 +79,7 @@
 <body>
 <main>
   <h1>🎁 Amigo Secreto <span>QR</span></h1>
-  <p class="sub">Cadastre os participantes, sorteie e envie um QR code para cada pessoa. Ao ler o QR com a câmera, ela descobre quem tirou — nem você fica sabendo.</p>
+  <p class="sub">Cadastre os participantes, sorteie e envie um QR code para cada pessoa. Ao ler o QR com a câmera, abre uma página de revelação com quem ela tirou — nem você fica sabendo.</p>
 
   <section class="card">
     <h2>1. Participantes</h2>
@@ -223,10 +223,21 @@
       .replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase() + '.png';
   }
 
-  // Link da página de dicas (usa o endereço publicado quando aberto localmente)
-  const HELP_URL = location.protocol.startsWith('http')
-    ? new URL('ajuda.html', location.href).href
-    : 'https://weslleydanielwd.github.io/amigo-secreto-qr/ajuda.html';
+  // Endereço do site (usa o endereço publicado quando aberto localmente)
+  const SITE = location.protocol.startsWith('http')
+    ? new URL('./', location.href).href
+    : 'https://weslleydanielwd.github.io/amigo-secreto-qr/';
+  const HELP_URL = SITE + 'ajuda.html';
+
+  // Codifica o resultado no link de revelação (só embaralha, não é criptografia).
+  // O trecho depois do # não é enviado ao servidor.
+  const KEY = new TextEncoder().encode('amigo-secreto-qr');
+  function encode(obj) {
+    const bytes = new TextEncoder().encode(JSON.stringify(obj)).map((b, i) => b ^ KEY[i % KEY.length]);
+    return btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  const revealUrl = (event, giver, receiver) =>
+    SITE + 'revelar.html#1' + encode({ e: event, g: giver, r: receiver });
 
   const shareMessage = (name) =>
     `🎁 ${name}, este é o seu QR code do amigo secreto!\n` +
@@ -302,8 +313,7 @@
 
     names.forEach((giver, i) => {
       const receiver = names[p[i]];
-      const text = `🎁 ${event}\n\nOlá, ${giver}!\nVocê tirou: ${receiver}\n\nNão conte para ninguém! 🤫`;
-      const canvas = makeQrCanvas(text, giver);
+      const canvas = makeQrCanvas(revealUrl(event, giver, receiver), giver);
       cards.push({ canvas, giver });
 
       const card = document.createElement('div');

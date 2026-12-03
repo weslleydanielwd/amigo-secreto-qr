@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#b3261e">
+<meta name="robots" content="noindex">
+<title>Seu Amigo Secreto</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎁</text></svg>">
+<style>
+  :root {
+    --bg1: #8f1d17; --bg2: #b3261e; --card: #ffffff; --text: #1f1d1a; --muted: #6b665e;
+    --accent: #b3261e; --gold: #e8b23a; --green: #1e6b3a;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body {
+    margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: var(--text); line-height: 1.45;
+    background: radial-gradient(circle at 50% 20%, var(--bg2), var(--bg1) 70%);
+    background-attachment: fixed;
+    display: flex; align-items: center; justify-content: center;
+    padding: max(20px, env(safe-area-inset-top)) 16px max(20px, env(safe-area-inset-bottom));
+    overflow-x: hidden;
+  }
+  .card {
+    width: 100%; max-width: 420px; background: var(--card); border-radius: 22px;
+    padding: 30px 22px 26px; text-align: center; position: relative; z-index: 1;
+    box-shadow: 0 20px 50px rgba(0,0,0,.3);
+  }
+  .event { font-size: .8rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin: 0 0 6px; }
+  h1 { margin: 0 0 8px; font-size: clamp(1.45rem, 7vw, 1.8rem); }
+  .lead { color: var(--muted); margin: 0 0 22px; }
+  .gift { font-size: 96px; line-height: 1; margin: 6px 0 20px; display: inline-block; cursor: pointer; user-select: none; }
+  .gift.shake { animation: shake 1.1s ease-in-out infinite; }
+  @keyframes shake {
+    0%, 60%, 100% { transform: rotate(0) scale(1); }
+    10% { transform: rotate(-9deg) scale(1.05); }
+    20% { transform: rotate(9deg) scale(1.05); }
+    30% { transform: rotate(-6deg); }
+    40% { transform: rotate(6deg); }
+  }
+  button {
+    width: 100%; border: 0; border-radius: 14px; padding: 16px; font-size: 1.1rem; font-weight: 700;
+    cursor: pointer; background: var(--accent); color: #fff; min-height: 56px; touch-action: manipulation;
+  }
+  button.ghost { background: #ece7df; color: var(--text); font-size: .95rem; min-height: 46px; padding: 12px; margin-top: 12px; }
+  button:active { transform: scale(.98); }
+  .reveal { display: none; }
+  .reveal .label { color: var(--muted); margin: 0 0 4px; }
+  .name {
+    font-size: clamp(2rem, 11vw, 2.8rem); font-weight: 800; color: var(--accent);
+    margin: 0 0 18px; word-break: break-word; animation: pop .6s cubic-bezier(.2, 1.6, .4, 1);
+  }
+  @keyframes pop { from { transform: scale(.3); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .secret { background: #fff7e0; border: 1px solid #f0dfa8; border-radius: 12px; padding: 10px 12px; font-size: .92rem; }
+  .error .gift { font-size: 72px; }
+  footer { margin-top: 18px; font-size: .8rem; color: var(--muted); }
+  footer a { color: var(--accent); }
+  .confetti { position: fixed; top: -12px; width: 10px; height: 14px; z-index: 2; pointer-events: none; border-radius: 2px; animation: fall linear forwards; }
+  @keyframes fall { to { transform: translateY(110vh) rotate(720deg); } }
+  @media (prefers-reduced-motion: reduce) {
+    .gift.shake, .name, .confetti { animation: none; }
+  }
+</style>
+</head>
+<body>
+  <main class="card" id="card">
+    <p class="event" id="event">Amigo Secreto</p>
+
+    <section id="intro">
+      <h1 id="hello">Olá!</h1>
+      <p class="lead">Seu amigo secreto está aqui dentro. Confira se ninguém está olhando a sua tela 👀</p>
+      <div class="gift shake" id="gift" role="button" aria-label="Revelar">🎁</div>
+      <button id="open">Revelar meu amigo secreto</button>
+    </section>
+
+    <section class="reveal" id="reveal">
+      <div class="gift">🎉</div>
+      <p class="label">Você tirou:</p>
+      <p class="name" id="name"></p>
+      <p class="secret">🤫 Não conte para ninguém!</p>
+      <button class="ghost" id="hide">Esconder</button>
+    </section>
+
+    <section class="reveal error" id="error">
+      <div class="gift">😕</div>
+      <h1>Link inválido</h1>
+      <p class="lead">Este link está incompleto ou foi copiado errado. Peça para quem organizou enviar o QR code de novo.</p>
+    </section>
+
+    <footer><a href="./">Fazer um amigo secreto com QR →</a></footer>
+  </main>
+
+<script>
+  // Mesmo algoritmo do index.html (apenas embaralha; não é criptografia)
+  const KEY = new TextEncoder().encode('amigo-secreto-qr');
+  function decode(str) {
+    const b64 = str.replace(/-/g, '+').replace(/_/g, '/');
+    const bin = atob(b64 + '==='.slice((b64.length + 3) % 4));
+    const bytes = Uint8Array.from(bin, (c, i) => c.charCodeAt(0) ^ KEY[i % KEY.length]);
+    return JSON.parse(new TextDecoder().decode(bytes));
+  }
+
+  const $ = (id) => document.getElementById(id);
+  let data = null;
+  try {
+    const hash = location.hash.slice(1);
+    data = decode(hash.startsWith('1') ? hash.slice(1) : hash);
+    if (!data || !data.g || !data.r) throw new Error('vazio');
+  } catch (e) {
+    data = null;
+  }
+
+  if (!data) {
+    $('intro').style.display = 'none';
+    $('error').style.display = 'block';
+  } else {
+    $('event').textContent = data.e || 'Amigo Secreto';
+    $('hello').textContent = `Olá, ${data.g}!`;
+    document.title = `${data.e || 'Amigo Secreto'} · ${data.g}`;
+  }
+
+  function confetti() {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const colors = ['#e8b23a', '#ffffff', '#1e6b3a', '#f28b82', '#fbe7a1'];
+    for (let i = 0; i < 90; i++) {
+      const c = document.createElement('div');
+      c.className = 'confetti';
+      c.style.left = Math.random() * 100 + 'vw';
+      c.style.background = colors[i % colors.length];
+      c.style.animationDuration = 2 + Math.random() * 2.5 + 's';
+      c.style.animationDelay = Math.random() * .6 + 's';
+      c.style.transform = `rotate(${Math.random() * 360}deg)`;
+      document.body.appendChild(c);
+      setTimeout(() => c.remove(), 5500);
+    }
+  }
+
+  function reveal() {
+    if (!data) return;
+    $('name').textContent = data.r;
+    $('intro').style.display = 'none';
+    $('reveal').style.display = 'block';
+    if (navigator.vibrate) navigator.vibrate([60, 40, 120]);
+    confetti();
+  }
+
+  function hide() {
+    $('reveal').style.display = 'none';
+    $('intro').style.display = 'block';
+  }
+
+  $('open').addEventListener('click', reveal);
+  $('gift').addEventListener('click', reveal);
+  $('hide').addEventListener('click', hide);
+</script>
+</body>
+</html>
